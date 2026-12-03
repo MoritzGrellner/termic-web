@@ -8,14 +8,14 @@
   font-display: swap;
 }
 @font-face {
-  font-family: "Monaspace Neon";
-  src: url("/fonts/monaspace-neon-var.woff2") format("woff2");
+  font-family: "Termic Neon";
+  src: url("/fonts/termic-neon-var.woff2") format("woff2");
   font-weight: 200 800;
   font-display: swap;
 }
 @font-face {
-  font-family: "Monaspace Xenon";
-  src: url("/fonts/monaspace-xenon-var.woff2") format("woff2");
+  font-family: "Termic Xenon";
+  src: url("/fonts/termic-xenon-var.woff2") format("woff2");
   font-weight: 200 800;
   font-display: swap;
 }
@@ -49,8 +49,8 @@
 
   /* type */
   --f-display: "Fraunces", "Iowan Old Style", Georgia, serif;
-  --f-text: "Monaspace Neon", ui-monospace, "SF Mono", Menlo, monospace;
-  --f-mono: "Monaspace Xenon", ui-monospace, "SF Mono", Menlo, monospace;
+  --f-text: "Termic Neon", ui-monospace, "SF Mono", Menlo, monospace;
+  --f-mono: "Termic Xenon", ui-monospace, "SF Mono", Menlo, monospace;
 
   /* layout */
   --gutter: clamp(16px, 8.3vw, 120px);

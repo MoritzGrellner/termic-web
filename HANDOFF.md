@@ -39,7 +39,7 @@ npx playwright install chromium && npm test   # builds, serves on :4330, runs te
 | `src/data/release.ts` | version + download URLs — **bump per release** (or wire to whatever live uses today) |
 | `public/brand/icon.svg` | app icon (same master as `src-tauri/icons/icon.svg` in the app PR) |
 | `public/favicon.*`, `apple-touch-icon.png`, `og-image.png` | new favicons (small optical size) and OG image |
-| `public/fonts/*.woff2` | Latin subsets, all three SIL OFL 1.1 (Fraunces, Monaspace Neon, Monaspace Xenon) |
+| `public/fonts/` | Latin subsets, SIL OFL 1.1; Monaspace subsets renamed "Termic Neon/Xenon" because of its Reserved Font Name, see `public/fonts/README.md` |
 | `public/screenshots/**` | your existing screenshots, downloaded from termic.dev unchanged |
 | `tests/page.spec.ts` | regression checks (see below) |
 
