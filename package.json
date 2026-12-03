@@ -1,0 +1,22 @@
+{
+  "name": "termic-web",
+  "private": true,
+  "type": "module",
+  "version": "0.1.0",
+  "description": "termic.dev landing page in the v5.3 brand (t_ mark, Monaspace + Fraunces).",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "playwright test"
+  },
+  "dependencies": {
+    "astro": "^5.18.1"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@playwright/test": "^1.65.2",
+    "typescript": "^5.9.3"
+  }
+}

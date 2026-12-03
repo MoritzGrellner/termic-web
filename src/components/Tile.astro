@@ -1,0 +1,13 @@
+---
+// Line icon on a small graphite terminal tile — an echo of the app icon.
+import Glyph from "./Glyph.astro";
+interface Props { name: Parameters<typeof Glyph>[0]["name"]; size?: number }
+const { name, size = 36 } = Astro.props;
+---
+<span class="tile" style={`--s:${size}px`} aria-hidden="true"><Glyph name={name} size={Math.round(size * 0.56)} /></span>
+<style>
+  .tile { flex: none; display: inline-grid; place-items: center; width: var(--s); height: var(--s); border-radius: calc(var(--s) * 0.26);
+    background: linear-gradient(#2a2622, #16140f); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12); color: var(--copper-hi); }
+  .tile :global(svg) { filter: drop-shadow(0 0 calc(var(--s) * 0.08) rgb(217 135 82 / 0.45)); }
+  :global(.light) .tile { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.12), 0 6px 14px rgb(62 56 50 / 0.2); }
+</style>

@@ -1,0 +1,473 @@
+---
+// termic.dev landing page — v5.3 brand. Copy and links 1:1 from live termic.dev (2026-12-03).
+// Section order as live: Hero · Remote · Free · Usage · Tasks · Daily driver · Review · Spotlight ·
+// Sandbox · Under the hood · Questions · CTA · Sponsors · Footer.
+import Base from "../layouts/Base.astro";
+import Lockup from "../components/Lockup.astro";
+import Vendor from "../components/Vendor.astro";
+import Tile from "../components/Tile.astro";
+import Install from "../components/Install.astro";
+import { LINKS } from "../data/release";
+
+const DAILY = [
+  { t: "Two logins per agent", href: "/docs/agent-accounts/", isNew: true, b: "Work and personal on the same agent. Each task picks which login it runs as, and for claude and codex Termic can move a task to the second account when the first hits its limit: the agent restarts, the conversation carries on. It never reads or stores the credential. It makes an empty directory, points the agent's own config at it, and you run that agent's own login." },
+  { t: "Work and personal, side by side", href: "/docs/profiles/", isNew: true, b: "A profile is a whole separate Termic: its own window, projects, tasks and settings. Switch from the chip in the title bar and the other profile opens in its own window. Neither can see the other's work, so a client repo never turns up in a screen share of your side project. You have none until you make one." },
+  { t: "Multi-repo task", href: "/docs/multi-repo-tasks/", b: "Add api/, web/ and infra/ to one task and the agent works across all of them at once. Drop a shared CLAUDE.md describing every repo and its structure, and you develop end to end without re-explaining the layout each session." },
+  { t: "Search that is just git", href: "/docs/file-search/", b: "Cmd+P is a Sublime-style fuzzy finder over git ls-files; Cmd+Shift+F is project-wide search over git grep. Both respect your .gitignore, so node_modules stays out, and both stay instant on big repos with no separate indexer to install." },
+  { t: "Terminal tabs, your launch command", href: "/docs/terminal/", b: "Not every tab needs an agent. Open a plain terminal, or one that boots straight into a command you set. Keep k9s --context= per cluster in the sidebar and every environment is one click away." },
+  { t: "Broadcast to many agents", href: "/docs/broadcast/", b: "Send one message to several agents in a task at once. Ask the same question across claude, codex and agy, then compare how each answers before you commit to an approach." },
+  { t: "Know which agent needs you", href: "/docs/work-done-and-notifications/", b: "A blue dot lands on a tab the moment its agent finishes a turn; an orange bell when one is blocked on your input. Both come from PTY signals rather than an idle timer, and an optional desktop notification drops you on the exact task and tab." },
+  { t: "Queue follow-ups", href: "/docs/message-queue/", b: "Line up the next few messages for an agent and each sends automatically when it finishes the previous turn. Repeat a step N times, or queue a whole plan and walk away." },
+  { t: "Reusable prompt library", href: "/docs/prompts/", b: "Save the prompts you fire all day (review, write tests, commit) and run them from one menu into a running agent or a fresh one. Ships a diff-aware starter set that finds the branch's changes on its own." },
+];
+const HOOD = [
+  ["Tauri 2", "Rust backend, WKWebView frontend. A 43 MB universal macOS download."],
+  ["React 19 + Vite 8", "UI. Vite HMR for dev, single bundle for prod."],
+  ["CodeMirror 6", "Editor. ~150KB; Monaco was slower in WKWebView when we tested."],
+  ["xterm.js + WebGL", "Terminal. WebGL renderer was the only one without visible row gaps in TUI apps."],
+  ["portable-pty (wezterm)", "PTYs on macOS / Linux / Windows. Same crate Wezterm itself uses."],
+  ["Zustand 5", "State. Plain hooks, no reducers or thunks."],
+];
+const PHONES = [
+  ["phone-tasks-360.webp", "Termic Remote task list for a computer named My Mac: fix-login-redirect and add-dark-mode need you, each showing what its agent asks, update-dependencies and rate-limit-uploads are done, and data-pipeline lives on a server called build-box"],
+  ["phone-question-360.webp", "Claude wants to overwrite useRedirect.ts: the diff that parses the link with new URL and keeps it only if the origin matches, with buttons for Yes, Yes and switch to accept edits, and No"],
+  ["phone-picture-360.webp", "Claude showing a picture in the chat: the dark mode design for the dashboard, header-dark.png, under the prompt that asked for it"],
+  ["phone-terminal-360.webp", "The same task's live terminal on the phone: Claude Code's own diff and its question, above keys for shift-Tab, slash, pipe, tilde, dash and paste, then the keyboard, Esc, Ctrl, Tab, the arrows, Ctrl-C and Enter"],
+];
+const FOOT = [
+  [["Docs", "/docs/"], ["Blog", "/blog/"], ["Changelog", "/changelog/"], ["Phone app", "/mobile/"], ["Servers", "/servers/"], ["Paired computers", "/pair/"]],
+  [["Antigravity remote", "/antigravity-remote-control/"], ["Claude Code remote", "/claude-code-remote-control/"], ["Runs locally", "/local/"], ["Compare", "/vs/"], ["Alternatives", "/alternatives/"]],
+  [["vs Conductor", "/vs/conductor/"], ["vs AgentsRoom", "/vs/agentsroom/"], ["vs Paseo", "/vs/paseo/"], ["vs Xirp", "/vs/xirp/"], ["vs Superset", "/vs/superset/"]],
+  [["GitHub", LINKS.github], ["Download", "/download/"], ["Releases", "https://github.com/simion/termic/releases"], ["Issues", "https://github.com/simion/termic/issues"]],
+];
+---
+<Base>
+  <!-- ───────── Nav ───────── -->
+  <header class="nav">
+    <div class="nav-in">
+      <Lockup size={22} href="/" />
+      <nav class="nav-links" aria-label="Primary">
+        <a href="/docs/">Docs</a><a href="/blog/">Blog</a><a href="/mobile/">Phone app</a><a href="/changelog/">Changelog</a>
+      </nav>
+      <div class="nav-act">
+        <a class="ico" href={LINKS.testflight} aria-label="Termic Remote for iPhone (TestFlight)"><Vendor name="apple" size={18} /></a>
+        <a class="ico" href={LINKS.play} aria-label="Termic Remote for Android (Google Play)"><Vendor name="android" size={18} /></a>
+        <a class="gh" href={LINKS.github} aria-label="GitHub"><Vendor name="github" size={18} /><span>GitHub</span></a>
+        <a class="btn-dl" href="/download/">Download</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- ───────── Hero ───────── -->
+    <section class="hero">
+      <div class="hero-in">
+        <div class="brand">
+          <img src="/brand/icon.svg" width="152" height="152" alt="" class="app-icon" />
+          <span class="hero-wm" aria-label="termic.dev">termic<span class="dev">.dev</span><span class="cur" aria-hidden="true"></span></span>
+        </div>
+        <h1 class="display h1">
+          <span class="l1">Run
+            <span class="v" style="--vc:var(--v-claude)"><Vendor name="claude" size={36} /><code>claude</code><span class="comma">,</span></span>
+            <span class="v" style="--vc:var(--v-codex)"><Vendor name="codex" size={36} /><code>codex</code><span class="comma">,</span></span>
+            <span class="v" style="--vc:var(--v-agy)"><Vendor name="agy" size={36} /><code>antigravity</code></span>
+            <span class="more">+6 more</span></span>
+          <span class="l2">each in its own <code>git worktree</code>.</span>
+        </h1>
+        <p class="claim">Every new CLI feature, the day the vendor ships it.</p>
+        <p class="hero-body prose">Termic spawns the real CLIs in PTYs. <code>claude</code>, <code>codex</code>, <code>antigravity</code>, <code>copilot</code>, <code>grok</code>, <code>opencode</code>, <code>pi</code>, Meta's <code>muse</code> and <code>devin</code> ship built in; when any of them updates, you get the update, no wrapper to catch up. <b>Add your own in 30 seconds</b>: <code>aider</code>, <code>ollama run</code>, anything that runs in a PTY. Free and open source, AGPL-3.0.</p>
+        <a class="local" href="/local/"><span class="dot" aria-hidden="true"></span>Runs locally: no account, no backend.</a>
+        <Install location="hero" />
+        <div class="teaser">
+          <a class="new" href="#remote">New</a>
+          <a class="t-txt" href="#remote">Termic Remote, on your phone:</a>
+          <a class="store" href={LINKS.testflight}><Vendor name="apple" size={14} />iPhone</a>
+          <a class="store" href={LINKS.play}><Vendor name="android" size={14} />Android</a>
+        </div>
+      </div>
+      <img class="hero-shot" src="/screenshots/hero-remote-1232.webp"
+        srcset="/screenshots/hero-remote-616.webp 616w, /screenshots/hero-remote-1232.webp 1232w, /screenshots/hero-remote.webp 2000w"
+        sizes="(max-width: 1280px) calc(100vw - 32px), 1180px" width="2000" height="1339" fetchpriority="high"
+        alt="Termic on a Mac with an iPhone beside it, in Termic's Claude theme. In the fix-login-redirect task, Claude Code has found why a link like /evil.example slips past the sign-in redirect check and asks how to fix it: parse the URL and compare origins (recommended), or also reject backslashes. The iPhone, in the Termic Remote app, shows the same question as buttons, under Claude's explanation." />
+    </section>
+
+    <!-- ───────── Remote ───────── -->
+    <section class="section alt" id="remote">
+      <div class="wrap">
+        <div class="head">
+          <span class="kicker">Remote control · new</span>
+          <h2 class="display h2">Phone app and servers</h2>
+          <p class="lead">Steer agents from your phone. Run them on a server that stays on. No account.</p>
+        </div>
+        <div class="row remote-row">
+          <div class="copy">
+            <h3 class="h3">Termic Remote</h3>
+            <p>See every task, answer agents with one tap, send prompts, open terminals, start tasks. Everything runs on your computer.</p>
+            <ol class="steps">
+              <li><Tile name="qr" />Pair once by QR code.</li>
+              <li><Tile name="globe" /><span>Away from home, use your router's VPN or <a href="https://tailscale.com/">Tailscale</a>.</span></li>
+              <li><Tile name="lock" />Sealed end to end. Unpair to cut it off.</li>
+            </ol>
+            <div class="stores">
+              <a class="btn light-btn" href={LINKS.testflight}><Vendor name="apple" size={16} />iPhone · TestFlight</a>
+              <a class="btn ghost-btn" href={LINKS.play}><Vendor name="android" size={16} />Android · Google Play</a>
+            </div>
+            <p class="small prose">Free. The App Store version is in review; TestFlight is open to anyone. <a href="/mobile/">Everything the phone app does</a>.</p>
+          </div>
+          <div class="phones">
+            {PHONES.map(([f, alt]) => <img class="shot phone" src={`/screenshots/remote/${f}`} width="720" height="1564" loading="lazy" alt={alt} />)}
+          </div>
+        </div>
+        <div class="row servers-row">
+          <ol class="diagram" aria-label="How the pieces connect">
+            <li class="node"><span class="k">Your phone</span><b>Termic Remote</b><span>Shows and steers; runs nothing.</span></li>
+            <li class="wire" aria-hidden="true"><span>Wi-Fi or a VPN, sealed end to end</span></li>
+            <li class="node"><span class="k">Your computer</span><b>Termic</b><span>with the server's projects and tasks in its sidebar.</span></li>
+            <li class="wire" aria-hidden="true"><span>your own ssh, keys and config</span></li>
+            <li class="node"><span class="k">Termic server</span><b><code>termic-server</code></b><span>Linux or Mac. The agents run here, and keep running while the laptop sleeps.</span></li>
+          </ol>
+          <div class="copy">
+            <h3 class="h3">Termic servers</h3>
+            <p>Agents on any machine you reach with <code>ssh</code>. Close the laptop; they keep going.</p>
+            <ol class="steps">
+              <li><Tile name="install" /><span>Termic installs <code>termic-server</code> for you. No sudo.</span></li>
+              <li><Tile name="branch" />Each task gets its own worktree there.</li>
+              <li><Tile name="key" />Your own ssh. No stored keys.</li>
+            </ol>
+            <a class="link" href="/servers/">Agents on your own server →</a>
+            <a class="link" href="/pair/">Or pair two computers running Termic →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── Free (light) ───────── -->
+    <section class="section light no-rule" id="pricing">
+      <div class="wrap">
+        <div class="head wide">
+          <span class="kicker">Free · Open source · AGPL-3.0</span>
+          <h2 class="display h2">Termic is free. CLIs run on your existing plan.</h2>
+          <p class="lead">Termic spawns the CLI binaries you already have (claude, codex, agy) and inherits their auth. Since Anthropic's June 15, 2026 Agent SDK credit change, the SDK path (plus <code>claude -p</code>, the GitHub Actions integration, and third-party apps that authenticate through the SDK) bills a separate credit. The interactive claude CLI, which is what Termic spawns, stays on the regular Pro / Max subscription usage limits.</p>
+        </div>
+        <div class="cards3">
+          <article><Tile name="code" size={64} /><h3 class="h3">Free, open source, AGPL-3.0</h3><p>Termic itself costs nothing and never will. The source is on GitHub, and the AGPL means any fork or derivative stays open too.</p></article>
+          <article><Tile name="prompt" size={64} /><h3 class="h3">The interactive CLI path</h3><p>Termic spawns interactive claude directly, the same path you'd use in a terminal, so usage comes out of your normal plan limits instead of the SDK credit meter. Termic adds no per-token markup and runs no agent loop of its own.</p></article>
+          <article><Tile name="plug" size={64} /><h3 class="h3">The best harness is their own harness</h3><p>Anthropic, Google and OpenAI ship features in their CLIs first, because that's where their teams put the work. SDK wrappers catch up later. Termic runs the CLI, so the day a model upgrades or a slash command lands, you're using it.</p></article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── Usage ───────── -->
+    <section class="section no-rule" id="usage">
+      <div class="wrap row text-left">
+        <div class="copy">
+          <div class="head"><span class="kicker">Usage · new</span><h2 class="display h2 sm">Context and plan usage, for every agent</h2></div>
+          <p class="body-lg">The task footer carries each agent's own numbers: how much of the context window this conversation is using, the rolling session and weekly plan windows with the time they reset, and what the same work would have cost at API rates. Termic does not estimate any of it. It reports what the agent reports.</p>
+          <p>The numbers are keyed to the account, not the task. Two tasks on the same login read one number; two tasks on different logins never see each other's. When one account runs low, add a second and switch that task over without restarting anything else.</p>
+          <a class="link" href="/docs/agent-accounts/">Agents and accounts →</a>
+        </div>
+        <img class="shot" src="/screenshots/usage-footer.png" width="1344" height="898" loading="lazy" alt="The Termic task footer with the claude usage chip open: context at 7 percent (68k of 1M tokens), session at 17 percent of a rolling five hours, weekly at 57 percent of a rolling seven days, and what the work would have cost at API rates." />
+      </div>
+    </section>
+
+    <!-- ───────── Tasks ───────── -->
+    <section class="section" id="features">
+      <div class="wrap row text-right">
+        <img class="shot media-first" src="/screenshots/project-dropdown.png" width="1265" height="1251" loading="lazy" alt="New task menu with a Main checkout / Worktree toggle above the full agent list: claude, codex, Antigravity, copilot, grok, pi, opencode, muse and devin, plus Terminal, Custom command and Start a race" />
+        <div class="copy">
+          <div class="head"><span class="kicker">Tasks</span><h2 class="display h2 sm">Main checkout, or a fresh worktree</h2></div>
+          <p><b>Main checkout</b> attaches an agent to your actual checkout. Use it for one-off questions, README edits, the kind of small thing that doesn't deserve a branch. It's the default.</p>
+          <p><b>Worktree</b> creates a separate copy on disk, branched off your default (the branch name is filled in for you, editable inline). Run a dev server on a unique port, ship a feature, archive when done.</p>
+          <p class="prose">Even on a single project and a single branch, Termic gives you tabbed agents, a built-in editor and diff view against HEAD, a Run/Setup panel that streams your dev server, and one-click <code>claude --resume</code> / <code>codex resume --last</code> per task.</p>
+          <a class="link" href="/docs/tasks/">Tasks &amp; worktrees, in depth →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── Daily driver ───────── -->
+    <section class="section alt" id="workflow">
+      <div class="wrap">
+        <div class="head">
+          <span class="kicker">Daily driver</span>
+          <h2 class="display h2">Accounts, profiles, multi-repo, broadcast</h2>
+          <p class="lead">The billing math gets you to install Termic. This is the stuff you touch every day.</p>
+        </div>
+        <div class="grid3">
+          {DAILY.map((d) => (
+            <article class="rule-item">
+              {d.isNew && <span class="tag">New</span>}
+              <h3 class="ri-t"><span aria-hidden="true">/</span><a href={d.href}>{d.t}</a></h3>
+              <p>{d.b}</p>
+            </article>
+          ))}
+        </div>
+        <a class="link more-link" href="/docs/">Every feature, documented →</a>
+      </div>
+    </section>
+
+    <!-- ───────── Review ───────── -->
+    <section class="section no-rule" id="review">
+      <div class="wrap row text-right">
+        <img class="shot media-first" src="/screenshots/docs/inline-comment-compose.webp" width="1600" height="1096" loading="lazy" alt="Leaving an inline comment on a diff in Termic: a composer open on a changed line, a pending comment already saved further down, and a pending comment count in the footer" />
+        <div class="copy">
+          <div class="head"><span class="kicker">Review</span><h2 class="display h2 sm">Review your agent's work like a pull request</h2></div>
+          <p>The agent hands you a diff; you hand it back precise feedback. Select the lines that are wrong, leave an inline comment right where the problem is, and keep reading. Your notes stack up as drafts pinned to the diff, and nothing is sent until you say so.</p>
+          <p>When you're done, one Send batches every comment into a single message, each with its file, line range and a quote of the code, and drops it straight into the agent. You never retype "the thing on line 224" or lose your place.</p>
+          <a class="link" href="/docs/inline-comments/">Inline comments, in depth →</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── Spotlight ───────── -->
+    <section class="section" id="spotlight">
+      <div class="wrap row text-left">
+        <div class="copy">
+          <div class="head"><span class="kicker">Spotlight</span><h2 class="display h2 sm">Run your whole stack, without touching your branch</h2></div>
+          <p>Spotlight mirrors one task into your main checkout, so your usual dev server, watchers and tests run against the agent's changes, live. A background watcher re-syncs within seconds, and Run executes at the main checkout in its own tab.</p>
+          <p>Termic never writes a commit onto your branch. It checks the task out at the main checkout as a detached HEAD, so your branch ref never moves. Conductor's checkpoint commits can strand a leftover commit on your branch if cleanup doesn't run after a crash; Spotlight leaves zero commits behind.</p>
+          <a class="link" href="/docs/spotlight/">How Spotlight works →</a>
+        </div>
+        <img class="shot" src="/screenshots/docs/spotlight-started.webp" width="1600" height="1096" loading="lazy" alt="A Termic task with Spotlight running: the bottom-right panel streams timestamped Synced entries with a Stop control while edits sync to the main checkout." />
+      </div>
+    </section>
+
+    <!-- ───────── Sandbox ───────── -->
+    <section class="section alt" id="sandbox">
+      <div class="wrap">
+        <div class="head">
+          <span class="kicker">Sandbox</span>
+          <h2 class="display h2">Cage the agent, not the workflow</h2>
+          <p class="lead">Optional per-task macOS Seatbelt + an in-process HTTPS CONNECT proxy. Pinned at task creation, enforced from the moment the CLI spawns. There's no daemon to install and no per-prompt approval.</p>
+        </div>
+        <div class="row text-left sandbox-row">
+          <div class="stack gap32">
+            <article class="rule-item"><h3 class="ri-t"><span aria-hidden="true">/</span>Network allowlist</h3><p>Every outbound request goes through an in-process Rust CONNECT proxy with a regex hostname allowlist. Per-CLI vendor APIs (anthropic / google / openai), GitHub, npm, PyPI, crates.io and CA OCSP are baked in; add your own per project. The proxy lives inside the Tauri binary.</p></article>
+            <article class="rule-item"><h3 class="ri-t"><span aria-hidden="true">/</span>Filesystem allowlist</h3><p class="prose">Default-deny via macOS Seatbelt. Only the task, the CLI's own caches and the toolchains it needs are reachable; everything else is blocked, read and write. So <code>~/.ssh</code>, <code>~/.aws</code>, <code>~/.gnupg</code>, <code>~/.netrc</code>, <code>~/.kube</code>, Keychains, browser profiles, Mail, Messages and your personal folders are unreachable, even if the agent runs <code>--dangerously-skip-permissions</code>.</p></article>
+            <article class="rule-item"><h3 class="ri-t"><span aria-hidden="true">/</span>YOLO without the YOLO</h3><p>Inside the cage, the agent's permission prompts are auto-skipped, since Seatbelt enforces the limits instead. Outside it, the toolbar lightning icon turns red.</p></article>
+          </div>
+          <div class="stack gap24">
+            <img class="shot" src="/screenshots/docs/sandbox-dialog.webp" width="1612" height="1424" loading="lazy" alt="The Termic sandbox dialog: five modes (off, monitoring, enforcing filesystem only, enforcing filesystem and network, Docker container) with enforcing filesystem and network selected, a YOLO auto-on note, extra allowed paths on the left and the always-covered built-in defaults on the right." />
+            <a class="link" href="/docs/sandbox/">How the sandbox works →</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── Under the hood ───────── -->
+    <section class="section">
+      <div class="wrap">
+        <div class="head">
+          <span class="kicker">Under the hood</span>
+          <h2 class="display h2">Native desktop, web rendering</h2>
+          <p class="lead">Tauri shell, web frontend. Editor and terminal are off-the-shelf libraries we picked after benching alternatives in WKWebView.</p>
+        </div>
+        <div class="hood">
+          {HOOD.map(([t, b]) => <div class="hood-tile"><b>{t}</b><p>{b}</p></div>)}
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── Questions (light) ───────── -->
+    <section class="section light no-rule" id="faq">
+      <div class="wrap">
+        <div class="head"><span class="kicker">Questions</span><h2 class="display h2">The actually-asked questions</h2></div>
+        <div class="faq">
+          <div class="qa"><Tile name="card" size={44} /><h3 class="display q">Does this work with my Claude Pro / Max subscription?</h3>
+            <p class="prose">Yes. Termic spawns the interactive <code>claude</code> CLI, the same binary you'd run in iTerm, with the same auth and the same subscription quota. Anthropic's <a href="https://support.claude.com/en/articles/15036540-use-the-claude-agent-sdk-with-your-claude-plan">June 15, 2026 Agent SDK credit change</a> moved the Agent SDK and <code>claude -p</code> onto a separate credit; the interactive Claude Code CLI stays on the regular subscription usage limits.</p></div>
+          <div class="qa"><Tile name="compare" size={44} /><h3 class="display q">How is this different from Conductor.build?</h3>
+            <p class="prose">Termic is AGPL-3.0, ships macOS, Linux and Windows builds, supports Antigravity, Grok, Copilot, opencode and custom PTY agents, has main checkout and multi-repo task modes, and can put each task behind a macOS Seatbelt sandbox plus network allowlist. <a href="/vs/conductor/">Full comparison</a> or <a href="/alternatives/conductor/">best Conductor alternative guide</a>.</p></div>
+          <div class="qa"><Tile name="eyeoff" size={44} /><h3 class="display q">Does Termic see my prompts or read my code?</h3>
+            <p class="prose">No. Termic is a local app with no backend. Prompts go xterm → PTY → CLI → wherever the CLI sends them; Termic doesn't read or forward them anywhere. There's a local debug log in your temp dir (<code>tail -f</code> it if you want to see what's happening), and that's all. You don't have to take my word for it: the whole thing is <a href={LINKS.github}>open source (AGPL-3.0)</a>, so you can read exactly what it does, build it yourself, and audit every release against the source.</p></div>
+          <div class="qa"><Tile name="shield" size={44} /><h3 class="display q">Can agents touch my secrets or hit random APIs?</h3>
+            <p class="prose">Not if you enable the <a href="#sandbox">sandbox</a> on the task. The filesystem is default-deny via macOS Seatbelt: only the task, the CLI's own caches and the toolchains it needs are reachable, so <code>~/.ssh</code>, <code>~/.aws</code>, <code>~/.gnupg</code>, <code>~/.netrc</code>, Keychains, Mail / Messages / browser profiles and your personal folders are all out of reach, read and write. Network is gated by an in-process CONNECT proxy with a per-CLI hostname allowlist (anthropic / google / openai + github + package registries baked in; add more per project). The sandbox is pinned at task creation. It can't be toggled on a live task, so an agent can't escape what it was spawned under.</p></div>
+          <div class="qa"><Tile name="code" size={44} /><h3 class="display q">Is it actually open source?</h3>
+            <p class="prose">AGPL-3.0 on <a href={LINKS.github}>GitHub</a>. Fork it, build it, change it, ship a derivative. The only string is that derivatives stay AGPL too, which stops the next "open core" tool from quietly going proprietary.</p></div>
+          <div class="qa"><Tile name="phone" size={44} /><h3 class="display q">Can I check on my agents from my phone, or run them on a server?</h3>
+            <p class="prose">Yes, both. Termic Remote (free, <a href={LINKS.testflight}>iPhone via TestFlight</a> while the App Store version is in review, <a href={LINKS.play}>Android on Google Play</a>) pairs with the Termic on your computer by QR code and lets you answer agents, send prompts and watch their terminals. It talks straight to your computer on your Wi-Fi, or, when you are away, over your home VPN or Tailscale. Termic Remote Pro, optional, adds an encrypted relay and notifications. Termic servers run your agents on a Linux or Mac machine you reach with ssh, so they keep working while your laptop sleeps: Termic installs one small program there over your own ssh, no sudo. <a href="/docs/remote/">How remote control works</a>.</p></div>
+          <div class="qa"><Tile name="monitor" size={44} /><h3 class="display q">Linux and Windows?</h3>
+            <p class="prose">Linux x86_64 ships as a signed AppImage per release. Download it from the <a href="https://github.com/simion/termic/releases/latest">Releases page</a>, <code>chmod +x</code>, run. The in-app updater works the same as on macOS (the AppImage is signed with the same ed25519 key, and the updater replaces it in place). Windows 11 x64 ships as an experimental installer (<code>Termic_&lt;version&gt;_x64-setup.exe</code>) on the same page, per user and with the same updater; it is not code-signed yet, so SmartScreen asks once (More info, then Run anyway). The Seatbelt cage is macOS-only, but Docker mode is not, so a container cage works on Linux and Windows; a native Linux equivalent (bubblewrap / landlock) is next on the list.</p></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ───────── CTA ───────── -->
+    <section class="section deep no-rule cta">
+      <div class="wrap cta-in">
+        <img src="/brand/icon.svg" width="132" height="132" alt="" class="app-icon" loading="lazy" />
+        <h2 class="display cta-h">Use the plan you already pay for.</h2>
+        <p class="cta-sub">Free, AGPL-3.0. macOS, Linux and Windows.</p>
+        <Install location="footer-cta" star />
+      </div>
+    </section>
+
+    <!-- ───────── Sponsors ───────── -->
+    <section class="section alt" id="sponsors">
+      <div class="wrap sponsors">
+        <div class="copy">
+          <span class="kicker">Sponsors</span>
+          <h2 class="display h2 sm">Sponsor Termic</h2>
+          <p>Termic is free, AGPL-3.0, and built by one person. If your team uses it and finds it useful, sponsoring helps keep it moving.</p>
+          <a class="sponsor-logo" href="https://www.dontpayfull.com"><img src="https://static.dontpayfull.com/static/images/logo/logo.png" alt="DontPayFull" width="140" height="36" loading="lazy" /></a>
+        </div>
+        <a class="btn support" href="https://github.com/simion/termic#sponsors">
+          <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="var(--copper)" d="M12 21 C12 21 3 14.5 3 8.5 C3 5.5 5.4 3.5 8 3.5 C9.8 3.5 11.2 4.5 12 6 C12.8 4.5 14.2 3.5 16 3.5 C18.6 3.5 21 5.5 21 8.5 C21 14.5 12 21 12 21 Z" /></svg>
+          Support this project</a>
+      </div>
+    </section>
+  </main>
+
+  <!-- ───────── Footer ───────── -->
+  <footer class="section deep no-rule">
+    <div class="wrap foot">
+      <div class="foot-brand">
+        <Lockup size={26} href="/" />
+        <p class="mono foot-meta">termic.dev · AGPL-3.0 · by <a href="https://simion.cv">Simion Agavriloaei</a></p>
+      </div>
+      <nav class="foot-cols" aria-label="Footer">
+        {FOOT.map((col) => <ul>{col.map(([t, h]) => <li><a href={h}>{t}</a></li>)}</ul>)}
+      </nav>
+    </div>
+  </footer>
+</Base>
+
+<style>
+  /* nav */
+  .nav { position: sticky; top: 0; z-index: 20; background: rgb(21 19 17 / 0.88); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--graphite-3); }
+  .nav-in { max-width: calc(var(--content) + 2 * var(--gutter)); margin: 0 auto; padding: 14px var(--gutter); display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .nav-links { display: flex; gap: 24px; }
+  .nav-links a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 4px; }
+  .nav-links a, .gh { color: var(--body); text-decoration: none; font-size: 15px; }
+  .nav-links a:hover, .gh:hover, .ico:hover { color: var(--ink); }
+  .nav-act { display: flex; align-items: center; gap: 16px; }
+  .ico { color: var(--body); display: inline-grid; place-items: center; min-width: 32px; min-height: 32px; }
+  .gh { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; min-height: 32px; min-width: 32px; justify-content: center; }
+  .btn-dl { background: var(--copper); color: var(--graphite); text-decoration: none; font-variation-settings: "wght" 600; padding: 10px 18px; border-radius: 8px; font-size: 15px; }
+  .btn-dl:hover { background: #e39663; }
+  @media (max-width: 900px) { .nav-links { display: none; } }
+  @media (max-width: 560px) { .gh span, .ico { display: none; } .nav-in { padding-block: 12px; } }
+
+  /* hero */
+  .hero { position: relative; overflow: hidden; background: var(--graphite); padding: clamp(64px, 8vw, 112px) var(--gutter) 0; text-align: center; }
+  .hero::before { content: ""; position: absolute; left: 50%; top: -420px; width: 1400px; height: 1100px; transform: translateX(-50%); background: radial-gradient(closest-side, rgb(217 135 82 / 0.18), rgb(217 135 82 / 0)); pointer-events: none; }
+  .hero-in { position: relative; max-width: 1200px; margin: 0 auto; display: flex; flex-direction: column; align-items: center; }
+  .brand { display: flex; align-items: center; gap: clamp(16px, 3vw, 36px); margin-bottom: clamp(40px, 6vw, 72px); }
+  .app-icon { width: clamp(84px, 11vw, 152px); height: auto; margin: -12px; }
+  .hero-wm { font-family: var(--f-mono); font-size: clamp(40px, 7.4vw, 92px); line-height: 1; color: var(--ink); font-variation-settings: "wght" 560; letter-spacing: 0; white-space: nowrap; }
+  .hero-wm .dev { color: var(--stone); font-variation-settings: "wght" 400; }
+  .hero-wm .cur { display: inline-block; width: 0.55em; height: 0.09em; margin-left: 0.04em; background: var(--copper); vertical-align: baseline; animation: blink 1.1s step-end infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  @media (prefers-reduced-motion: reduce) { .hero-wm .cur { animation: none; } }
+  .h1 { font-size: clamp(34px, 4.6vw, 56px); line-height: 1.18; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+  .h1 .l1, .h1 .l2 { display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; column-gap: 0.28em; row-gap: 4px; }
+  .h1 code { font-size: 0.84em; font-variation-settings: "wght" 540; }
+  .h1 .v { display: inline-flex; align-items: center; gap: 0.2em; color: var(--vc); }
+  .h1 .v :global(svg) { width: 0.7em; height: 0.7em; align-self: center; }
+  .h1 .more { color: var(--mute); }
+  .h1 .comma { color: var(--ink); margin-left: -0.12em; }
+  .hero-body, .claim { max-width: 760px; }
+  .claim { margin-top: 30px; font-family: var(--f-display); font-size: clamp(21px, 2vw, 26px); color: var(--copper-hi); font-variation-settings: "opsz" 144, "SOFT" 60, "wght" 380; line-height: 1.3; }
+  .hero-body { margin-top: 22px; max-width: 760px; font-size: 18px; color: var(--body); }
+  @media (max-width: 560px) { .hero-body { font-size: 16px; } }
+  .hero-body code, .hero-body b { color: var(--ink); }
+  .hero-body b { font-variation-settings: "wght" 600; font-weight: normal; }
+  .local { margin: 18px 0 36px; display: inline-block; font-family: var(--f-mono); font-size: 14px; color: var(--patina-hi); text-decoration: none; letter-spacing: 0.04em; }
+  .local:hover { text-decoration: underline; text-underline-offset: 4px; }
+  .local .dot { display: inline-block; width: 8px; height: 8px; margin-right: 10px; vertical-align: 0.08em; border-radius: 50%; background: var(--patina); }
+  .teaser { margin-top: 28px; display: inline-flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 14px; padding: 8px 16px 8px 8px; border-radius: 999px; background: var(--graphite-2); border: 1px solid var(--graphite-3); }
+  .teaser a { text-decoration: none; }
+  .new { background: var(--copper); color: var(--graphite); font-family: var(--f-mono); font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; font-variation-settings: "wght" 640; padding: 4px 10px; border-radius: 999px; }
+  .t-txt { color: var(--ink); font-size: 15px; }
+  .store { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 10px; border-radius: 999px; background: var(--graphite-3); color: var(--ink); font-size: 13px; min-height: 32px; }
+  .store:hover { background: #3a342e; }
+  .hero-shot { position: relative; width: min(1180px, 100%); margin: clamp(48px, 6vw, 64px) auto 0; }
+
+  /* remote */
+  .h3 { font-size: 26px; line-height: 1.2; font-family: var(--f-text); font-variation-settings: "wght" 560; letter-spacing: -0.02em; }
+  .remote-row { grid-template-columns: 480fr 690fr; }
+  .steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 14px; }
+  .steps li { display: flex; align-items: center; gap: 16px; font-size: 15px; }
+  .steps a { color: var(--ink); text-decoration-color: var(--copper); text-underline-offset: 3px; }
+  .stores { display: flex; flex-wrap: wrap; gap: 12px; }
+  .btn { display: inline-flex; align-items: center; gap: 10px; padding: 12px 18px; border-radius: 8px; text-decoration: none; font-size: 14px; font-variation-settings: "wght" 560; min-height: 48px; }
+  .light-btn { background: var(--bone); color: var(--graphite); }
+  .light-btn:hover { background: #fff; }
+  .ghost-btn { color: var(--ink); box-shadow: inset 0 0 0 1px var(--graphite-3); }
+  .ghost-btn:hover { box-shadow: inset 0 0 0 1px var(--stone); }
+  .small { font-size: 14px; color: var(--mute); }
+  .phones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+  .phone { border-radius: 22px; }
+  @media (max-width: 960px) { .remote-row { grid-template-columns: 1fr; } }
+  @media (max-width: 560px) { .phones { grid-template-columns: repeat(2, 1fr); } }
+  .servers-row { margin-top: clamp(56px, 7vw, 96px); align-items: start; grid-template-columns: 560fr 560fr; }
+  @media (max-width: 960px) { .servers-row { grid-template-columns: 1fr; } .servers-row .diagram { order: 2; } }
+  .diagram { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: stretch; }
+  .node { display: flex; flex-direction: column; gap: 6px; padding: 20px 24px 22px; background: var(--graphite); border: 1px solid var(--graphite-3); border-radius: 12px; }
+  .node .k { font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--copper); }
+  .node b { color: var(--ink); font-size: 18px; font-weight: normal; font-variation-settings: "wght" 560; }
+  .node span:last-child { font-size: 15px; }
+  .wire { display: flex; align-items: center; gap: 14px; padding-left: 40px; min-height: 52px; }
+  .wire::before { content: ""; width: 2px; align-self: stretch; background: rgb(217 135 82 / 0.6); }
+  .wire span { font-family: var(--f-mono); font-size: 13px; color: var(--mute); letter-spacing: 0.04em; }
+
+  /* light section cards */
+  .head.wide { max-width: 900px; }
+  .cards3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; }
+  .cards3 article { display: flex; flex-direction: column; gap: 14px; padding-top: 28px; border-top: 2px solid #1e1b18; }
+  .cards3 .h3 { font-size: 21px; line-height: 1.3; }
+  @media (max-width: 900px) { .cards3 { grid-template-columns: 1fr; } }
+
+  /* daily driver / sandbox items */
+  .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px 48px; }
+  @media (max-width: 1000px) { .grid3 { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 640px) { .grid3 { grid-template-columns: 1fr; } }
+  .rule-item { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; padding-top: 22px; border-top: 1px solid var(--line); }
+  .ri-t { display: flex; gap: 10px; font-family: var(--f-text); font-size: 19px; line-height: 1.3; font-variation-settings: "wght" 560; letter-spacing: -0.02em; }
+  .ri-t span { color: var(--acc); font-family: var(--f-mono); font-variation-settings: "wght" 500; }
+  .ri-t a { color: var(--ink); text-decoration: none; }
+  .ri-t a:hover { text-decoration: underline; text-decoration-color: var(--acc); text-underline-offset: 4px; }
+  .more-link { display: inline-block; margin-top: 48px; }
+  .sandbox-row { align-items: start; }
+  .gap32 { gap: 32px; } .gap24 { gap: 24px; }
+
+  /* under the hood */
+  .hood { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  @media (max-width: 900px) { .hood { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 560px) { .hood { grid-template-columns: 1fr; } }
+  .hood-tile { padding: 26px; background: var(--graphite-2); border: 1px solid var(--graphite-3); border-radius: 12px; display: flex; flex-direction: column; gap: 12px; }
+  .hood-tile b { font-family: var(--f-mono); color: var(--ink); font-size: 18px; font-weight: normal; font-variation-settings: "wght" 560; }
+  .hood-tile p { font-size: 15px; }
+
+  /* faq */
+  .faq { display: flex; flex-direction: column; }
+  .qa { display: grid; grid-template-columns: 44px 420px 1fr; gap: 24px 48px; padding: 30px 0 32px; border-top: 1px solid var(--line); align-items: start; }
+  .q { font-size: 26px; line-height: 1.22; font-variation-settings: "opsz" 144, "SOFT" 60, "wght" 440; }
+  @media (max-width: 1100px) { .qa { grid-template-columns: 44px 1fr; } .qa p { grid-column: 2; } }
+  @media (max-width: 560px) { .qa { grid-template-columns: 1fr; gap: 16px; } .qa p { grid-column: 1; } .q { font-size: 23px; } }
+
+  /* cta */
+  .cta { position: relative; overflow: hidden; }
+  .cta::before { content: ""; position: absolute; left: 50%; top: 120px; width: 1200px; height: 900px; transform: translateX(-50%); background: radial-gradient(closest-side, rgb(217 135 82 / 0.19), rgb(217 135 82 / 0)); pointer-events: none; }
+  .cta-in { position: relative; display: flex; flex-direction: column; align-items: center; text-align: center; }
+  .cta-in .app-icon { width: clamp(96px, 9vw, 132px); margin-bottom: 32px; }
+  .cta-h { font-size: clamp(38px, 5vw, 64px); }
+  .cta-sub { margin: 18px 0 40px; font-size: 19px; }
+
+  /* sponsors */
+  .sponsors { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 32px; padding-block: clamp(64px, 6vw, 88px); }
+  .sponsors .copy { max-width: 680px; gap: 18px; }
+  .sponsor-logo { align-self: flex-start; display: inline-block; padding: 10px 14px; background: var(--bone); border-radius: 8px; }
+  .sponsor-logo img { height: 28px; width: auto; }
+  .support { color: var(--ink); background: var(--graphite); box-shadow: inset 0 0 0 1px rgb(217 135 82 / 0.67); font-size: 16px; padding: 14px 22px; }
+  .support:hover { box-shadow: inset 0 0 0 1px var(--copper); }
+
+  /* footer */
+  .foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 48px; padding-block: 72px; }
+  .foot-brand { display: flex; flex-direction: column; gap: 18px; max-width: 460px; }
+  .foot-meta { font-size: 13px; color: var(--mute); letter-spacing: 0.02em; }
+  .foot-meta a { color: var(--body); }
+  .foot-cols { display: flex; flex-wrap: wrap; gap: 32px 56px; }
+  .foot-cols ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+  .foot-cols a { color: var(--body); text-decoration: none; font-size: 14px; display: inline-block; min-height: 24px; }
+  .foot-cols a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+  @media (max-width: 560px) { .foot-cols { display: grid; grid-template-columns: 1fr 1fr; } }
+</style>

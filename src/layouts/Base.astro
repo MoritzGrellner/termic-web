@@ -1,0 +1,52 @@
+---
+// <head> as on live termic.dev (2026-12-03): meta, OG, icons, fonts. Theme is dark now (graphite).
+import "../styles/global.css";
+interface Props { title?: string; description?: string }
+const {
+  title = "Run claude, codex, antigravity and more in parallel, each in its own git worktree",
+  description = "Open-source Conductor.build alternative. Run claude, codex, antigravity and more in parallel git worktrees, on the Claude Pro / Max plan you already pay for.",
+} = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="keywords" content="claude code, codex cli, antigravity cli, opencode, grok cli, github copilot cli, muse code, meta muse code, ai coding agents, git worktree, conductor alternative, multi-agent coding, terminal, pty, tauri, open source, agpl" />
+    <meta name="author" content="Simion Agavriloaei" />
+    <meta name="robots" content="index, follow, max-image-preview:large" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#151311" />
+    <meta name="apple-itunes-app" content="app-id=6837626779" />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="icon" type="image/png" sizes="48x48" href="/favicon-48.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16.png" />
+    <link rel="shortcut icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="sitemap" href="/sitemap.xml" />
+    <link rel="alternate" type="text/plain" href="/llms.txt" title="LLMs.txt" />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/monaspace-neon-var.woff2" crossorigin />
+    <link rel="preload" as="font" type="font/woff2" href="/fonts/fraunces-var.woff2" crossorigin />
+    <link rel="preload" as="image" type="image/webp" href="/screenshots/hero-remote-1232.webp"
+      imagesrcset="/screenshots/hero-remote-616.webp 616w, /screenshots/hero-remote-1232.webp 1232w, /screenshots/hero-remote.webp 2000w"
+      imagesizes="(max-width: 1280px) calc(100vw - 32px), 1180px" fetchpriority="high" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="termic" />
+    <meta property="og:image" content="https://termic.dev/og-image.png?v=20261203" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot />
+  </body>
+</html>

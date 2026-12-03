@@ -1,0 +1,78 @@
+---
+// Install line picked by OS, same logic as live termic.dev: macOS → brew, Linux → curl one-liner
+// (+ AppImage note), Windows → installer button. Then the download row.
+// Release links: src/data/release.ts (bump per release).
+import { REL } from "../data/release";
+interface Props { star?: boolean; location?: string }
+const { star = false, location = "hero" } = Astro.props;
+---
+<div class="install">
+  <div class="cmd" data-show="mac linux">
+    <span class="dollar" aria-hidden="true">$</span>
+    <code class="text" data-cmd>brew install --cask simion/tap/termic</code>
+    <button type="button" class="copy-btn" data-copy="brew install --cask simion/tap/termic" aria-label="Copy install command">Copy</button>
+  </div>
+  <div class="win" data-show="win" hidden>
+    <a class="win-btn" href={REL.exe} data-umami-event="download" data-umami-event-method="windows-exe-primary" data-umami-event-location={location}>Download for Windows <span>(x64 .exe)</span></a>
+    <span class="ver">v{REL.version}</span>
+    <p class="note">Experimental, Windows 11. Not code-signed yet: SmartScreen asks once (More info, then Run anyway). <a href="/docs/install/#windows-experimental">Install notes</a></p>
+  </div>
+  <p class="note" data-show="linux" hidden>
+    The command installs it to <code>~/Applications</code>, no root. Or <a href={REL.appimage}>download the AppImage</a>, <code>chmod +x</code> it, run. Either way it updates itself. <a href="/docs/install/#linux">Install notes</a>
+  </p>
+  <p class="dl">
+    <a href={REL.latest}>Direct .dmg</a><span aria-hidden="true">·</span>
+    <a href={REL.appimage}>Linux .AppImage</a><span aria-hidden="true">·</span>
+    <a href={REL.exe}>Windows .exe</a><span aria-hidden="true">·</span>
+    <a href="/download/">All downloads</a>
+    {star && <><span aria-hidden="true">·</span><a href="https://github.com/simion/termic">Star on GitHub</a></>}
+  </p>
+</div>
+<style>
+  .install { display: flex; flex-direction: column; align-items: center; gap: 18px; width: 100%; max-width: 600px; }
+  .cmd { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 12px 12px 22px; background: var(--deep); border: 1px solid var(--graphite-3); border-radius: 10px; }
+  .dollar { font-family: var(--f-mono); color: var(--copper); font-variation-settings: "wght" 600; font-size: 16px; }
+  .text { flex: 1; min-width: 0; color: var(--ink); font-size: 16px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; text-align: left; }
+  @media (max-width: 480px) { .cmd { padding-left: 14px; gap: 10px; } .text { font-size: 13px; white-space: normal; overflow-wrap: anywhere; } }
+  .copy-btn { flex: none; font-family: var(--f-mono); font-size: 12px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--bone-2); background: var(--graphite-3); border: 0; border-radius: 6px; padding: 8px 12px; min-height: 36px; cursor: pointer; }
+  .copy-btn:hover { background: #3a342e; }
+  .copy-btn[data-done] { color: var(--patina-hi); }
+  .win { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 14px; }
+  .win-btn { background: var(--copper); color: var(--graphite); text-decoration: none; font-variation-settings: "wght" 600; padding: 13px 20px; border-radius: 8px; }
+  .win-btn span { font-variation-settings: "wght" 400; }
+  .ver { font-family: var(--f-mono); font-size: 13px; color: var(--mute); }
+  .note { font-size: 14px; color: var(--mute); text-align: center; max-width: 560px; }
+  .note a, .note code { color: var(--body); }
+  .dl { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 10px; font-family: var(--f-mono); font-size: 14px; letter-spacing: 0.02em; color: var(--mute); }
+  .dl a { color: var(--body); text-decoration: none; }
+  .dl a:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 4px; }
+  [hidden] { display: none !important; }
+</style>
+<script>
+  // OS pick: Windows → installer; Linux → brew + AppImage note; everything else → brew.
+  const ua = navigator.userAgent;
+  const os = /Windows/.test(ua) ? "win" : /Linux/.test(ua) && !/Android/.test(ua) ? "linux" : "mac";
+  if (os === "linux") {
+    const line = "curl -fsSL https://termic.dev/install.sh | sh";
+    document.querySelectorAll<HTMLElement>("[data-cmd]").forEach((c) => (c.textContent = line));
+    document.querySelectorAll<HTMLElement>("button[data-copy]").forEach((b) => (b.dataset.copy = line));
+  }
+  document.querySelectorAll<HTMLElement>("[data-show]").forEach((el) => {
+    el.hidden = !(el.dataset.show ?? "").split(" ").includes(os);
+  });
+  document.querySelectorAll<HTMLButtonElement>("button[data-copy]").forEach((b) => {
+    b.addEventListener("click", async () => {
+      const text = b.dataset.copy ?? "";
+      try {
+        await navigator.clipboard.writeText(text);
+      } catch {
+        // Clipboard API can fail (non-https, denied) → hidden textarea fallback.
+        const ta = document.createElement("textarea");
+        ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0";
+        document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove();
+      }
+      b.textContent = "Copied"; b.dataset.done = "";
+      setTimeout(() => { b.textContent = "Copy"; delete b.dataset.done; }, 1600);
+    });
+  });
+</script>
