@@ -128,7 +128,7 @@ test("keyboard: starting the demo does not pull focus into it, the skip link lea
   await page.locator(".demo-skip").focus();
   await expect(page.locator(".demo-skip")).toBeVisible();
   await page.keyboard.press("Enter");
-  await expect(page.locator(".demo-full")).toBeFocused();
+  await expect(page.locator(".demo-reset")).toBeFocused();
 });
 
 test("no horizontal scroll on the home page", async ({ page }) => {
