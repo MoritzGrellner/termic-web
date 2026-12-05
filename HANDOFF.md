@@ -41,7 +41,10 @@ npx playwright install chromium && npm test   # builds, serves on :4330, runs te
 | `public/favicon.*`, `apple-touch-icon.png`, `og-image.png` | new favicons (small optical size) and OG image |
 | `public/fonts/` | Latin subsets, SIL OFL 1.1; Monaspace subsets renamed "Termic Neon/Xenon" because of its Reserved Font Name, see `public/fonts/README.md` |
 | `public/screenshots/**` | your existing screenshots, downloaded from termic.dev unchanged |
-| `tests/page.spec.ts` | regression checks (see below) |
+| `src/components/LiveDemo.astro` | hero live demo: poster, "Try it live" swaps in an iframe of `/demo/`, scaled from a 1440 x 900 (down to 1120 wide) logical window; below 760 px a poster with a note instead |
+| `public/demo/` | the browser demo build, copied from the Termic repo (`npm run demo:build` there, then `TERMIC_DIR=../termic node scripts/sync-demo.mjs` here) |
+| `public/screenshots/demo-poster-*.webp` | poster, a capture of the same demo (refresh it when the UI changes visibly) |
+| `tests/page.spec.ts`, `tests/demo.spec.ts` | regression checks (see below) |
 
 ## Tokens
 
@@ -79,6 +82,21 @@ blinking cursor, the nav/footer lockup has none); no pixel/dot-matrix lettering;
 - exactly one `h1`, the 12 `h2` in live order, every `<a>` has `href`, anchors `#remote` and `#sandbox` exist;
 - copy button copies; install line switches for Windows / Linux user agents;
 - nav + install tap targets ≥ 32 px.
+
+## Tests in `tests/demo.spec.ts`
+
+- the poster loads before any `/demo/` request, frame stays 16:10;
+- phone: no play button, the "needs a laptop-sized screen" note instead;
+- the demo boots without page or console errors, the iframe fits the frame, and no IPC command went unanswered (`__demoUnmocked` empty);
+- the sidebar reaches working, attention and done; answering the waiting agent with `y` finishes its turn;
+- the theme picker stays open and switches; Restart reloads.
+
+## Keeping the demo current
+
+The demo is the app's own frontend (Termic branch `feat/browser-demo`, `docs/demo.md` there), so it follows
+the UI on every rebuild. Wire `npm run demo:build` + `scripts/sync-demo.mjs` into the site's deploy (or a
+release workflow in the app repo) and it never needs hand edits. In the app repo, `src/demo/defaults.test.ts`
+goes red when an IPC command changes without regenerating the demo's defaults.
 
 ## Known gaps / decide yourself
 

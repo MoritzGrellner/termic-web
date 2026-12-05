@@ -7,6 +7,7 @@ import Lockup from "../components/Lockup.astro";
 import Vendor from "../components/Vendor.astro";
 import Tile from "../components/Tile.astro";
 import Install from "../components/Install.astro";
+import LiveDemo from "../components/LiveDemo.astro";
 import { LINKS } from "../data/release";
 
 const DAILY = [
@@ -85,10 +86,7 @@ const FOOT = [
           <a class="store" href={LINKS.play}><Vendor name="android" size={14} />Android</a>
         </div>
       </div>
-      <img class="hero-shot" src="/screenshots/hero-remote-1232.webp"
-        srcset="/screenshots/hero-remote-616.webp 616w, /screenshots/hero-remote-1232.webp 1232w, /screenshots/hero-remote.webp 2000w"
-        sizes="(max-width: 1280px) calc(100vw - 32px), 1180px" width="2000" height="1339" fetchpriority="high"
-        alt="Termic on a Mac with an iPhone beside it, in Termic's Claude theme. In the fix-login-redirect task, Claude Code has found why a link like /evil.example slips past the sign-in redirect check and asks how to fix it: parse the URL and compare origins (recommended), or also reject backslashes. The iPhone, in the Termic Remote app, shows the same question as buttons, under Claude's explanation." />
+      <LiveDemo />
     </section>
 
     <!-- ───────── Remote ───────── -->
@@ -379,7 +377,6 @@ const FOOT = [
   .t-txt { color: var(--ink); font-size: 15px; }
   .store { display: inline-flex; align-items: center; gap: 7px; padding: 6px 12px 6px 10px; border-radius: 999px; background: var(--graphite-3); color: var(--ink); font-size: 13px; min-height: 32px; }
   .store:hover { background: #3a342e; }
-  .hero-shot { position: relative; width: min(1180px, 100%); margin: clamp(48px, 6vw, 64px) auto 0; }
 
   /* remote */
   .h3 { font-size: 26px; line-height: 1.2; font-family: var(--f-text); font-variation-settings: "wght" 560; letter-spacing: -0.02em; }
