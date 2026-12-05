@@ -1,0 +1,1 @@
+import{_t as e}from"./demo-rzy-z3KF.js";function t(t,n,r){let i=t.state.doc,a=Math.max(1,Math.min(n,i.lines)),o=i.line(a),s=r&&r>0?Math.min(o.from+r-1,o.to):o.from;t.dispatch({selection:{anchor:s,head:s},effects:e.scrollIntoView(s,{y:`center`})}),window.setTimeout(()=>t.focus(),0)}export{t};

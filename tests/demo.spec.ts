@@ -76,7 +76,7 @@ test("answering the waiting agent with y finishes its turn", async ({ page }) =>
   test.skip(!inline(page), "desktop: inline demo");
   const app = await startDemo(page);
   await app.getByText("hnsw-incremental-rebuild").first().click();
-  await expect.poll(() => terminalText(page), { timeout: 15_000 }).toMatch(/Allow Bash\(cargo bench/);
+  await expect.poll(() => terminalText(page), { timeout: 15_000 }).toMatch(/Do you want to proceed/);
   await app.locator(".xterm:visible").first().click();
   await page.keyboard.press("y");
   await expect.poll(() => terminalText(page), { timeout: 10_000 }).toMatch(/cosine 1536d/);
