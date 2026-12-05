@@ -13,6 +13,7 @@ const SRC = "/demo/index.html";
       srcset="/screenshots/demo-poster-720.webp 720w, /screenshots/demo-poster-1440.webp 1440w, /screenshots/demo-poster-2880.webp 2880w"
       sizes="(max-width: 1280px) calc(100vw - 32px), 1180px" width="1440" height="900" fetchpriority="high"
       alt="Termic with three projects in the sidebar: agent-router, vector-store and eval-harness. Two agents are working, one waits for permission, one is done. Claude Code in the mcp-tool-retries task has changed three files and passed 38 tests." />
+    <a class="demo-skip" href="#demo-after">Skip the live demo</a>
     <div class="demo-stage" aria-hidden="true"></div>
     <button class="demo-play" type="button" aria-describedby="demo-note">
       <span class="play-ico" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg></span>
@@ -24,7 +25,7 @@ const SRC = "/demo/index.html";
     <p class="demo-note" id="demo-note"><span class="live" aria-hidden="true"></span>The real Termic UI with sample projects and scripted agents. Nothing leaves your browser.</p>
     <div class="demo-actions">
       <button class="demo-reset" type="button" hidden>Restart</button>
-      <a class="demo-full" href={SRC} target="_blank" rel="noopener">Full screen<span aria-hidden="true"> ↗</span></a>
+      <a class="demo-full" id="demo-after" href={SRC} target="_blank" rel="noopener">Full screen<span aria-hidden="true"> ↗</span></a>
     </div>
   </div>
   <ul class="demo-tips" aria-label="Things to try">
@@ -58,26 +59,41 @@ const SRC = "/demo/index.html";
     };
     new ResizeObserver(fit).observe(frame);
     fit();
-    const mount = () => {
+    // Below this frame width the scaled app would be too small to read
+    // (about 0.6 at 834 px); the button opens it in its own tab instead.
+    const NARROW = 880;
+    const full = root.querySelector(".demo-full");
+    const mount = (byPointer) => {
       stage.replaceChildren();
       const f = document.createElement("iframe");
-      f.src = SRC;
+      // ?kbd: the demo leaves focus where it is until the visitor uses it
+      // (src/demo/chrome.ts in the Termic repo).
+      f.src = byPointer ? SRC : SRC + "?kbd";
       f.title = "Termic live demo";
       f.setAttribute("allow", "clipboard-write");
       f.addEventListener("load", () => {
         root.dataset.state = "live";
-        setTimeout(() => f.focus(), 50);
+        // Focus the app only for a mouse or touch start. A keyboard user
+        // reaches it with Tab and leaves it with Tab or the skip link,
+        // instead of landing inside 100+ focusable controls.
+        if (byPointer) setTimeout(() => f.focus(), 50);
+        else reset.focus();
       }, { once: true });
       stage.appendChild(f);
       stage.removeAttribute("aria-hidden");
     };
-    play.addEventListener("click", () => {
+    root.querySelector(".demo-skip").addEventListener("click", (e) => { e.preventDefault(); full.focus(); });
+    const hint = play.querySelector("small");
+    const wideHint = hint.textContent;
+    new ResizeObserver(() => { hint.textContent = frame.clientWidth < NARROW ? "Opens full size in a new tab" : wideHint; }).observe(frame);
+    play.addEventListener("click", (e) => {
+      if (frame.clientWidth < NARROW) { window.open(full.href, "_blank", "noopener"); return; }
       root.dataset.state = "loading";
       reset.hidden = false;
-      mount();
+      mount(e.detail > 0);
       if (typeof window.umami?.track === "function") window.umami.track("demo-start");
     });
-    reset.addEventListener("click", () => { root.dataset.state = "loading"; mount(); });
+    reset.addEventListener("click", (e) => { root.dataset.state = "loading"; mount(e.detail > 0); });
   }
 </script>
 
@@ -117,6 +133,9 @@ const SRC = "/demo/index.html";
   @keyframes spin { to { transform: rotate(360deg); } }
 
   .demo-small { display: none; }
+  .demo-skip { position: absolute; left: 12px; top: 12px; z-index: 3; padding: 8px 12px; border-radius: 8px; background: var(--graphite); color: var(--ink); font-size: 13.5px; transform: translateY(-200%); }
+  .demo-skip:focus-visible { transform: none; outline: 2px solid var(--copper); }
+  .demo[data-state="poster"] .demo-skip { display: none; }
 
   .demo-bar { display: flex; align-items: center; justify-content: space-between; gap: 16px; margin-top: 14px; flex-wrap: wrap; }
   .demo-note { margin: 0; font-size: 13.5px; color: var(--mute); display: flex; align-items: center; gap: 10px; }

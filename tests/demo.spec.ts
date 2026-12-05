@@ -5,6 +5,9 @@ import { test, expect, type Page, type FrameLocator } from "@playwright/test";
 // every viewport and catch a demo build that no longer boots.
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 760;
+/** Inline demo only where the scaled app stays readable (frame >= 880 px,
+ *  LiveDemo.astro NARROW); tablets open it full size in a new tab. */
+const inline = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1000;
 
 /** Text of the visible terminal. xterm's DOM rows use no-break spaces and
  *  split styled runs into spans, so read the rows rather than getByText. */
@@ -41,7 +44,7 @@ test("phone: no play button, an honest note instead", async ({ page }) => {
 });
 
 test("starts, boots without errors, and fits the frame", async ({ page }) => {
-  test.skip(isPhone(page), "desktop and tablet");
+  test.skip(!inline(page), "desktop: inline demo");
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.message));
   page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
@@ -60,7 +63,7 @@ test("starts, boots without errors, and fits the frame", async ({ page }) => {
 });
 
 test("the sidebar shows agents working, waiting and done", async ({ page }) => {
-  test.skip(isPhone(page), "desktop and tablet");
+  test.skip(!inline(page), "desktop: inline demo");
   await startDemo(page);
   const states = () => page.locator(".demo-stage iframe").evaluate((f: HTMLIFrameElement) => {
     const app = (f.contentWindow as unknown as { __demoApp?: { getState(): { tabs: Record<string, { workState?: string; unread?: { reason: string } }[]> } } }).__demoApp;
@@ -70,7 +73,7 @@ test("the sidebar shows agents working, waiting and done", async ({ page }) => {
 });
 
 test("answering the waiting agent with y finishes its turn", async ({ page }) => {
-  test.skip(isPhone(page), "desktop and tablet");
+  test.skip(!inline(page), "desktop: inline demo");
   const app = await startDemo(page);
   await app.getByText("hnsw-incremental-rebuild").first().click();
   await expect.poll(() => terminalText(page), { timeout: 15_000 }).toMatch(/Allow Bash\(cargo bench/);
@@ -80,7 +83,7 @@ test("answering the waiting agent with y finishes its turn", async ({ page }) =>
 });
 
 test("theme picker stays open and switches the theme", async ({ page }) => {
-  test.skip(isPhone(page), "desktop and tablet");
+  test.skip(!inline(page), "desktop: inline demo");
   const app = await startDemo(page);
   // The demo opens each showcase task once at boot (src/demo/scenario.ts in
   // the Termic repo); a task switch closes the palette, so let that finish.
@@ -95,9 +98,43 @@ test("theme picker stays open and switches the theme", async ({ page }) => {
 });
 
 test("restart reloads a fresh demo", async ({ page }) => {
-  test.skip(isPhone(page), "desktop and tablet");
+  test.skip(!inline(page), "desktop: inline demo");
   await startDemo(page);
   await page.locator(".demo-reset").click();
   await expect(page.locator(".demo")).toHaveAttribute("data-state", "live", { timeout: 20_000 });
   await expect(page.locator(".demo-stage iframe")).toHaveCount(1);
+});
+
+test("tablet: the button opens the demo full size in a new tab", async ({ page, context }) => {
+  test.skip(isPhone(page) || inline(page), "tablet only");
+  await page.goto("/", { waitUntil: "networkidle" });
+  await expect(page.locator(".demo-play small")).toHaveText(/new tab/);
+  const [popup] = await Promise.all([context.waitForEvent("page"), page.locator(".demo-play").click()]);
+  await popup.waitForLoadState();
+  expect(popup.url()).toContain("/demo/index.html");
+  await expect(popup.getByText("mcp-tool-retries").first()).toBeVisible({ timeout: 15_000 });
+  await expect(page.locator(".demo")).toHaveAttribute("data-state", "poster");
+});
+
+test("keyboard: starting the demo does not pull focus into it, the skip link leaves it", async ({ page }) => {
+  test.skip(!inline(page), "desktop: inline demo");
+  await page.goto("/", { waitUntil: "networkidle" });
+  await page.locator(".demo-play").focus();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".demo")).toHaveAttribute("data-state", "live", { timeout: 20_000 });
+  await page.waitForTimeout(300);
+  await page.waitForTimeout(2500); // boot scenario opens every task
+  expect(await page.evaluate(() => document.activeElement?.className)).toBe("demo-reset");
+  await page.locator(".demo-skip").focus();
+  await expect(page.locator(".demo-skip")).toBeVisible();
+  await page.keyboard.press("Enter");
+  await expect(page.locator(".demo-full")).toBeFocused();
+});
+
+test("no horizontal scroll on the home page", async ({ page }) => {
+  for (const width of [360, 390, 834, 1024, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/", { waitUntil: "networkidle" });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth), `width ${width}`).toBeLessThanOrEqual(width);
+  }
 });
